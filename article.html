@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>心理科普资讯 - 研愈</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft Yahei", sans-serif;
+        }
+
+        body {
+            background: #f5f7fa;
+            padding: 30px 0;
+            min-height: 100vh;
+        }
+
+        .wrap {
+            max-width: 760px;
+            width: 94%;
+            margin: 0 auto;
+        }
+
+        .back {
+            color: #0984e3;
+            text-decoration: none;
+            margin-bottom: 16px;
+            display: inline-block;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            margin-bottom: 14px;
+            cursor: pointer;
+        }
+
+        h2 {
+            color: #2d3436;
+            font-size: 20px;
+            margin-bottom: 16px;
+        }
+
+        .article-title {
+            font-size: 16px;
+            color: #2d3436;
+            font-weight: 500;
+            margin-bottom: 6px;
+        }
+
+        .article-desc {
+            font-size: 13px;
+            color: #777;
+            line-height: 1.5;
+            margin-bottom: 8px;
+        }
+
+        .article-tag {
+            display: inline-block;
+            font-size: 12px;
+            padding: 3px 8px;
+            border-radius: 6px;
+            background: #e8f4ff;
+            color: #0984e3;
+        }
+
+        .article-date {
+            font-size: 12px;
+            color: #aaa;
+            float: right;
+        }
+
+        .detail-modal {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: #fff;
+            padding: 20px;
+            overflow-y: auto;
+            display: none;
+        }
+
+        .detail-wrap {
+            max-width: 760px;
+            margin: 0 auto;
+        }
+
+        .detail-modal h3 {
+            font-size: 20px;
+            margin-bottom: 12px;
+        }
+
+        .detail-content {
+            margin-top: 16px;
+            font-size: 15px;
+            line-height: 1.8;
+            color: #444;
+        }
+
+        .close-detail {
+            color: #0984e3;
+            text-decoration: none;
+            margin-bottom: 16px;
+            display: inline-block;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="wrap">
+        <a class="back" href="student.html">← 返回首页</a>
+        <h2>📖 备考心理科普</h2>
+
+        <div class="card" onclick="openDetail(0)">
+            <div class="article-title">考研内耗自救：停止反复自我否定</div>
+            <div class="article-desc">很多备考同学会陷入“学不完、我不行”的循环，教你简单的认知调整方法</div>
+            <span class="article-tag">内耗调节</span>
+            <span class="article-date">11-02</span>
+        </div>
+        <div class="card" onclick="openDetail(1)">
+            <div class="article-title">考前失眠怎么办？不用强迫自己入睡</div>
+            <div class="article-desc">越想睡越清醒是考研人常见难题，接纳失眠反而更容易放松</div>
+            <span class="article-tag">睡眠焦虑</span>
+            <span class="article-date">10-28</span>
+        </div>
+        <div class="card" onclick="openDetail(2)">
+            <div class="article-title">如何区分正常备考压力和需要求助的抑郁情绪</div>
+            <div class="article-desc">帮你识别情绪信号，分清哪些情况可以自我调节，哪些要及时寻求专业帮助</div>
+            <span class="article-tag">情绪识别</span>
+            <span class="article-date">10-22</span>
+        </div>
+    </div>
+    <div class="detail-modal" id="detailModal">
+        <div class="detail-wrap">
+            <a class="close-detail" href="javascript:closeDetail()">← 返回列表</a>
+            <h3 id="detTitle"></h3>
+            <div class="detail-content" id="detContent"></div>
+        </div>
+    </div>
+    <script>
+        const modal = document.getElementById('detailModal');
+        const detTitle = document.getElementById('detTitle');
+        const detContent = document.getElementById('detContent');
+        const data = [
+            {
+                title: "考研内耗自救：停止反复自我否定",
+                content: `<p>备考中内耗本质不是你不够努力，而是评判标准出了问题。</p>
+        <p>1. 把“我学的好差”换成“今天这道题做错了，我找到一个薄弱点”；</p>
+        <p>2. 不要拿别人进度对标自己，每个人基础、学习节奏不同；</p>
+        <p>3. 每天只记录三件今天做到的小事，积累正向反馈。</p>
+        <p>允许自己有低效、摆烂的一天，短暂休息不等于放弃。</p>`
+            },
+            {
+                title: "考前失眠怎么办？不用强迫自己入睡",
+                content: `<p>躺在床上越逼自己睡觉，交感神经越兴奋，更容易清醒。</p>
+        <p>✅ 小方法：躺平、缓慢腹式呼吸，不看时间，不计算还能睡多久；</p>
+        <p>如果20分钟仍然睡不着，可以起来到昏暗环境看枯燥文字，有困意再回床；</p>
+        <p>短期一晚睡眠不足，并不会直接毁掉考试，减少对失眠的恐惧。</p>`
+            },
+            {
+                title: "如何区分正常备考压力和需要求助的抑郁情绪",
+                content: `<p>正常压力：事情忙完、休息之后情绪慢慢缓解，依然能感受到开心。</p>
+        <p>预警信号：连续两周以上持续低落、完全提不起兴趣、食欲明显变化、频繁觉得没有意义、有消极想法。</p>
+        <p>出现以上情况不要硬扛，可以预约平台倾诉或者联系学校心理咨询中心。</p>`
+            }
+        ];
+
+        function openDetail(idx) {
+            detTitle.innerText = data[idx].title;
+            detContent.innerHTML = data[idx].content;
+            modal.style.display = "block";
+        }
+        function closeDetail() {
+            modal.style.display = "none";
+        }
+    </script>
+</body>
+
+</html>

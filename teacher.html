@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>老师后台 - 研愈</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft Yahei", sans-serif;
+        }
+
+        body {
+            background: #f5f7fa;
+            padding: 30px 0;
+            min-height: 100vh;
+        }
+
+        .wrap {
+            max-width: 760px;
+            width: 94%;
+            margin: 0 auto;
+        }
+
+        .back {
+            color: #0984e3;
+            text-decoration: none;
+            margin-bottom: 16px;
+            display: inline-block;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            margin-bottom: 16px;
+        }
+
+        h2 {
+            color: #2d3436;
+            font-size: 20px;
+            margin-bottom: 16px;
+        }
+
+        .warn-title {
+            color: #e84393;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+
+        .warn-item {
+            background: #fff0f3;
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+
+        .warn-item p {
+            font-size: 14px;
+            color: #444;
+        }
+
+        .warn-tag {
+            display: inline-block;
+            background: #e84393;
+            color: #fff;
+            font-size: 12px;
+            padding: 2px 6px;
+            border-radius: 4px;
+            margin-right: 6px;
+        }
+
+        .stat-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .stat {
+            text-align: center;
+            padding: 14px 6px;
+            background: #f0f7ff;
+            border-radius: 12px;
+        }
+
+        .stat h4 {
+            color: #0984e3;
+            font-size: 22px;
+        }
+
+        .stat p {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .stat-link {
+            text-decoration: none;
+            display: block;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+            cursor: pointer;
+        }
+
+        .stat-link:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(9, 132, 227, 0.25);
+        }
+
+        .stat-link p {
+            color: #0984e3;
+            font-weight: bold;
+        }
+
+        .chart-box {
+            width: 100%;
+            height: 240px;
+        }
+
+        .stu-item {
+            padding: 12px 0;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .stu-name {
+            font-size: 15px;
+            color: #333;
+        }
+
+        .stu-info {
+            font-size: 13px;
+            color: #777;
+            margin-top: 4px;
+        }
+
+        .stu-level {
+            font-size: 13px;
+            padding: 3px 8px;
+            border-radius: 6px;
+        }
+
+        .level-high {
+            background: #ffebee;
+            color: #c0392b;
+        }
+
+        .level-mid {
+            background: #fff8e1;
+            color: #f39c12;
+        }
+
+        .level-low {
+            background: #e8f5e9;
+            color: #27ae60;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="wrap">
+        <a class="back" href="index.html">← 返回角色选择</a>
+        <h2>👩‍🏫 心理助教后台管理</h2>
+        <div class="stat-row">
+            <div class="stat">
+                <h4>36</h4>
+                <p>在管学生</p>
+            </div>
+            <div class="stat">
+                <h4>5</h4>
+                <p>高风险预警</p>
+            </div>
+            <div class="stat">
+                <h4 id="todayCount">21</h4>
+                <p>今日打卡</p>
+            </div>
+            <a class="stat stat-link" href="appointments.html" id="pendingLink">
+                <h4 id="pendingCount">3</h4>
+                <p>待预约咨询</p>
+            </a>
+        </div>
+
+        <div class="card">
+            <div class="warn-title">⚠️ 情绪风险预警列表</div>
+            <div class="warn-item">
+                <span class="warn-tag">高风险</span>
+                <p>学生小A｜连续3天焦虑/崩溃，压力值9分，自述有强烈自我否定倾向</p>
+            </div>
+            <div class="warn-item">
+                <span class="warn-tag">高风险</span>
+                <p>学生小B｜预约倾诉，描述长期失眠、提不起劲，需要优先跟进</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>本周整体压力趋势</h2>
+            <div class="chart-box">
+                <canvas id="avgChart"></canvas>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>学生状态一览</h2>
+            <div id="newStudents"></div>
+            <div class="stu-item">
+                <div>
+                    <div class="stu-name">学生小A</div>
+                    <div class="stu-info">最近打卡：11-07｜心情：崩溃</div>
+                </div>
+                <span class="stu-level level-high">高风险</span>
+            </div>
+            <div class="stu-item">
+                <div>
+                    <div class="stu-name">学生小B</div>
+                    <div class="stu-info">最近打卡：11-07｜心情：焦虑</div>
+                </div>
+                <span class="stu-level level-high">高风险</span>
+            </div>
+            <div class="stu-item">
+                <div>
+                    <div class="stu-name">学生小C</div>
+                    <div class="stu-info">最近打卡：11-07｜心情：低落</div>
+                </div>
+                <span class="stu-level level-mid">关注</span>
+            </div>
+            <div class="stu-item">
+                <div>
+                    <div class="stu-name">学生小D</div>
+                    <div class="stu-info">最近打卡：11-07｜心情：平稳</div>
+                </div>
+                <span class="stu-level level-low">状态良好</span>
+            </div>
+        </div>
+    </div>
+    <script>
+        const ctx = document.getElementById('avgChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['11-01', '11-02', '11-03', '11-04', '11-05', '11-06', '11-07'],
+                datasets: [{
+                    label: '全体平均压力值(0~10)',
+                    data: [4.1, 4.5, 4.7, 5.2, 5.6, 5.3, 5.8],
+                    borderColor: '#e84393',
+                    backgroundColor: 'rgba(232, 67, 147,0.12)',
+                    fill: true,
+                    tension: 0.3
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {min: 0, max: 10}
+                }
+            }
+        })
+
+        const logs = JSON.parse(localStorage.getItem('yanyu_checkins') || '[]');
+
+        // 今日打卡数 = 21 + 新增打卡数
+        document.getElementById('todayCount').textContent = 21 + logs.length;
+
+        // 待预约咨询数 = 3 + 新增预约数
+        const appointments = JSON.parse(localStorage.getItem('yanyu_appointments') || '[]');
+        document.getElementById('pendingCount').textContent = 3 + appointments.length;
+
+        // 心情 → 状态等级映射
+        const levelMap = {
+            '崩溃': {cls: 'level-high', text: '高风险'},
+            '焦虑': {cls: 'level-high', text: '高风险'},
+            '低落': {cls: 'level-mid', text: '关注'},
+            '平稳': {cls: 'level-low', text: '状态良好'},
+            '轻松': {cls: 'level-low', text: '状态良好'}
+        };
+
+        // 学生状态一览新增 cy 记录
+        const container = document.getElementById('newStudents');
+        logs.forEach(function (r) {
+            const item = document.createElement('div');
+            item.className = 'stu-item';
+
+            const left = document.createElement('div');
+            const name = document.createElement('div');
+            name.className = 'stu-name';
+            name.textContent = 'cy';
+            const info = document.createElement('div');
+            info.className = 'stu-info';
+            const mood = r.mood || '未选择';
+            info.textContent = '最近打卡：' + String(r.time).split(' ')[0] + '｜心情：' + mood;
+            left.appendChild(name);
+            left.appendChild(info);
+
+            const lv = levelMap[r.mood] || {cls: 'level-low', text: '状态良好'};
+            const badge = document.createElement('span');
+            badge.className = 'stu-level ' + lv.cls;
+            badge.textContent = lv.text;
+
+            item.appendChild(left);
+            item.appendChild(badge);
+            container.appendChild(item);
+        });
+
+        // 点击“待预约咨询”跳转详情页时，不清除预约数据（以便详情页能读取到新增预约）
+        let toAppointments = false;
+        document.getElementById('pendingLink').addEventListener('click', function () {
+            toAppointments = true;
+        });
+
+        // 退出/刷新页面时清除新增数据，恢复初始状态
+        window.addEventListener('beforeunload', function () {
+            localStorage.removeItem('yanyu_checkins');
+            if (!toAppointments) {
+                localStorage.removeItem('yanyu_appointments');
+            }
+        });
+    </script>
+</body>
+
+</html>

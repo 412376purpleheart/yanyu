@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>线上心理倾诉 - 研愈</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft Yahei", sans-serif;
+        }
+
+        body {
+            background: #f5f7fa;
+            padding: 30px 0;
+            min-height: 100vh;
+        }
+
+        .wrap {
+            max-width: 760px;
+            width: 94%;
+            margin: 0 auto;
+        }
+
+        .back {
+            color: #0984e3;
+            text-decoration: none;
+            margin-bottom: 16px;
+            display: inline-block;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            margin-bottom: 16px;
+        }
+
+        h2 {
+            color: #2d3436;
+            font-size: 20px;
+            margin-bottom: 12px;
+        }
+
+        .sub-desc {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        .label {
+            font-size: 15px;
+            color: #444;
+            margin: 18px 0 8px;
+            display: block;
+        }
+
+        select,
+        input,
+        textarea {
+            width: 100%;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 12px;
+            font-size: 14px;
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: none;
+        }
+
+        input[type="date"]:invalid::-webkit-datetime-edit {
+            color: transparent;
+        }
+
+        .time-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .time-row input {
+            flex: 1;
+        }
+
+        .tip-warning {
+            background: #fff0f3;
+            color: #c44569;
+            padding: 12px;
+            border-radius: 10px;
+            font-size: 13px;
+            margin: 20px 0;
+            line-height: 1.5;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 10px;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #fd79a8, #e84393);
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="wrap">
+        <a class="back" href="student.html">← 返回首页</a>
+        <div class="card">
+            <h2>💬 一对一心理倾诉预约</h2>
+            <div class="sub-desc">和心理助教/指导老师低压力线上沟通，严格保密</div>
+
+            <label class="label">选择倾诉对象</label>
+            <select id="counselor">
+                <option value="" selected disabled hidden></option>
+                <option>李老师｜心理咨询方向</option>
+                <option>张助教｜考研陪伴疏导</option>
+                <option>周学长｜上岸经验+情绪调节</option>
+            </select>
+
+            <label class="label">预约日期</label>
+            <input type="date" id="bookDate" required>
+
+            <label class="label">预约时段</label>
+            <div class="time-row">
+                <input type="time" id="startTime">
+                <input type="time" id="endTime">
+            </div>
+
+            <label class="label">简单描述你的困扰（方便老师提前准备）</label>
+            <textarea id="content" placeholder="例如：备考焦虑、学习内耗、失眠、自我怀疑等，可简要说明，信息保密"></textarea>
+
+            <div class="tip-warning">
+                ⚠️ 温馨提示：本平台为陪伴疏导，不是专业医疗诊疗。如有严重自伤、抑郁危机，请直接联系学校心理咨询中心或危机干预热线。
+            </div>
+
+            <button onclick="submitBook()">提交预约</button>
+        </div>
+    </div>
+    <script>
+        function submitBook() {
+            const c = document.getElementById('counselor').value;
+            const d = document.getElementById('bookDate').value;
+            const s = document.getElementById('startTime').value;
+            const e = document.getElementById('endTime').value;
+            const content = document.getElementById('content').value.trim();
+            if (!c) {
+                alert("请选择倾诉对象");
+                return;
+            }
+            if (!d) {
+                alert("请选择预约日期");
+                return;
+            }
+            alert("✅ 预约提交成功！\n已预约：" + c + "\n日期：" + d + "\n等待老师确认通知");
+            let appointments = JSON.parse(localStorage.getItem('yanyu_appointments') || '[]');
+            appointments.push({ name: 'cy', counselor: c, date: d, startTime: s, endTime: e, content: content });
+            localStorage.setItem('yanyu_appointments', JSON.stringify(appointments));
+            document.getElementById('counselor').selectedIndex = 0;
+            document.getElementById('bookDate').value = '';
+            document.getElementById('startTime').value = '';
+            document.getElementById('endTime').value = '';
+            document.getElementById('content').value = '';
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>每日情绪打卡 - 研愈</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft Yahei", sans-serif;
+        }
+
+        body {
+            background: #f5f7fa;
+            padding: 30px 0;
+            min-height: 100vh;
+        }
+
+        .wrap {
+            max-width: 760px;
+            width: 94%;
+            margin: 0 auto;
+        }
+
+        .back {
+            color: #0984e3;
+            text-decoration: none;
+            margin-bottom: 16px;
+            display: inline-block;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        h2 {
+            color: #2d3436;
+            margin-bottom: 20px;
+            font-size: 20px;
+        }
+
+        .label {
+            font-size: 15px;
+            color: #444;
+            margin: 18px 0 8px;
+            display: block;
+        }
+
+        .emoji-group {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .emoji-item {
+            text-align: center;
+            cursor: pointer;
+            opacity: 0.6;
+            transition: 0.2s;
+        }
+
+        .emoji-item.active {
+            opacity: 1;
+            transform: scale(1.1);
+        }
+
+        .emoji-item span {
+            font-size: 32px;
+        }
+
+        .emoji-item p {
+            font-size: 12px;
+            color: #666;
+            margin-top: 4px;
+        }
+
+        textarea {
+            width: 100%;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 12px;
+            font-size: 14px;
+            min-height: 100px;
+            resize: none;
+        }
+
+        .slider-wrap {
+            margin: 10px 0;
+        }
+
+        input[type="range"] {
+            width: 100%;
+        }
+
+        .slider-text {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #999;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 24px;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #74b9ff, #0984e3);
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .tip {
+            margin-top: 12px;
+            text-align: center;
+            color: #999;
+            font-size: 13px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="wrap">
+        <a class="back" href="student.html">← 返回首页</a>
+        <div class="card">
+            <h2>今日情绪打卡</h2>
+            <label class="label">今天的心情？</label>
+            <div class="emoji-group">
+                <div class="emoji-item" onclick="selectEmoji(this)">
+                    <span>😌</span>
+                    <p>轻松</p>
+                </div>
+                <div class="emoji-item" onclick="selectEmoji(this)">
+                    <span>🙂</span>
+                    <p>平稳</p>
+                </div>
+                <div class="emoji-item" onclick="selectEmoji(this)">
+                    <span>😔</span>
+                    <p>低落</p>
+                </div>
+                <div class="emoji-item" onclick="selectEmoji(this)">
+                    <span>😰</span>
+                    <p>焦虑</p>
+                </div>
+                <div class="emoji-item" onclick="selectEmoji(this)">
+                    <span>😭</span>
+                    <p>崩溃</p>
+                </div>
+            </div>
+
+            <label class="label">今日压力程度</label>
+            <div class="slider-wrap">
+                <input type="range" min="0" max="10" value="5" id="pressure">
+                <div class="slider-text">
+                    <span>很小</span>
+                    <span>很大</span>
+                </div>
+            </div>
+
+            <label class="label">简单写下今天的感受（可选）</label>
+            <textarea id="note" placeholder="今天学了什么，哪里内耗，想说什么都可以写在这里……"></textarea>
+
+            <button onclick="submitCheck()">提交打卡</button>
+            <div class="tip">打卡记录会存入你的压力档案，老师可查看风险预警</div>
+        </div>
+    </div>
+    <script>
+        let selected = null;
+        function selectEmoji(el) {
+            if (selected) selected.classList.remove('active');
+            el.classList.add('active');
+            selected = el;
+        }
+        function submitCheck() {
+            alert("✅ 打卡提交成功！");
+            const pressure = document.getElementById('pressure').value;
+            const note = document.getElementById('note').value;
+            let mood = '', emoji = '';
+            if (selected) {
+                emoji = selected.querySelector('span').textContent.trim();
+                mood = selected.querySelector('p').textContent.trim();
+            }
+            const now = new Date();
+            const pad = n => String(n).padStart(2, '0');
+            const time = pad(now.getMonth() + 1) + '-' + pad(now.getDate());
+            const record = { time: time, mood: mood, emoji: emoji, pressure: pressure, note: note };
+            let list = JSON.parse(localStorage.getItem('yanyu_checkins') || '[]');
+            list.push(record);
+            localStorage.setItem('yanyu_checkins', JSON.stringify(list));
+            document.getElementById('note').value = '';
+            document.getElementById('pressure').value = 5;
+            if (selected) {
+                selected.classList.remove('active');
+                selected = null;
+            }
+        }
+    </script>
+</body>
+
+</html>

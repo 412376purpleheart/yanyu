@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>正念放松 - 研愈</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft Yahei", sans-serif;
+        }
+
+        body {
+            background: #f5f7fa;
+            padding: 30px 0;
+            min-height: 100vh;
+        }
+
+        .wrap {
+            max-width: 760px;
+            width: 94%;
+            margin: 0 auto;
+        }
+
+        .back {
+            color: #0984e3;
+            text-decoration: none;
+            margin-bottom: 16px;
+            display: inline-block;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            text-align: center;
+        }
+
+        h2 {
+            color: #2d3436;
+            font-size: 20px;
+            margin-bottom: 24px;
+        }
+
+        .circle {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            margin: 0 auto 24px;
+            background: linear-gradient(135deg, #55efc4, #00b894);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 24px;
+            transition: transform 9s ease-in-out;
+        }
+
+        .circle.breathe {
+            animation: breath 9s infinite;
+        }
+
+        @keyframes breath {
+            0% {
+                transform: scale(0.85)
+            }
+
+            50% {
+                transform: scale(1.1)
+            }
+
+            100% {
+                transform: scale(0.85)
+            }
+        }
+
+        .tip-text {
+            font-size: 16px;
+            color: #444;
+            margin-bottom: 20px;
+            min-height: 22px;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+        .start {
+            background: #00b894;
+            color: #fff;
+        }
+
+        .stop {
+            background: #b2bec3;
+            color: #fff;
+        }
+
+        .time-select {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .time-btn {
+            padding: 8px 14px;
+            border: 1px solid #00b894;
+            color: #00b894;
+            border-radius: 8px;
+            background: #fff;
+            cursor: pointer;
+        }
+
+        .time-btn.active {
+            background: #00b894;
+            color: #fff;
+        }
+
+        .desc {
+            margin-top: 24px;
+            font-size: 13px;
+            color: #888;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="wrap">
+        <a class="back" href="student.html">← 返回首页</a>
+        <div class="card">
+            <h2>🌿 正念呼吸放松</h2>
+            <div class="circle" id="circle">准备开始</div>
+            <div class="tip-text" id="tip">选择时长，开始呼吸练习</div>
+            <div class="time-select">
+                <button class="time-btn active" data-sec="60">1分钟</button>
+                <button class="time-btn" data-sec="180">3分钟</button>
+                <button class="time-btn" data-sec="300">5分钟</button>
+            </div>
+            <div class="btn-group" style="margin-top:20px">
+                <button class="btn start" id="startBtn">开始练习</button>
+                <button class="btn stop" id="stopBtn">暂停</button>
+            </div>
+            <div class="desc">
+                适合学不进去、心慌焦虑、睡前大脑停不下来的时候<br>
+                跟随圆环节奏：吸气 → 屏息 → 缓缓呼气
+            </div>
+        </div>
+    </div>
+    <script>
+        const circle = document.getElementById('circle');
+        const tip = document.getElementById('tip');
+        const startBtn = document.getElementById('startBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const timeBtns = document.querySelectorAll('.time-btn');
+
+        let totalSec = 60;
+        let timer = null;
+        let breathTimer = null;
+        let running = false;
+
+        timeBtns.forEach(btn => {
+            btn.onclick = () => {
+                if (running) return;
+                timeBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                totalSec = Number(btn.dataset.sec);
+            }
+        })
+
+        function breathLoop() {
+            tip.innerText = "慢慢吸气";
+            circle.classList.add('breathe');
+            setTimeout(() => {
+                tip.innerText = "屏息";
+                setTimeout(() => {
+                    tip.innerText = "缓缓呼气";
+                }, 3000)
+            }, 3000)
+        }
+
+        startBtn.onclick = () => {
+            if (running) return;
+            running = true;
+            let left = totalSec;
+            circle.innerText = left;
+            breathLoop();
+            breathTimer = setInterval(breathLoop, 9000);
+            timer = setInterval(() => {
+                left--;
+                circle.innerText = left;
+                if (left <= 0) {
+                    clearInterval(timer);
+                    clearInterval(breathTimer);
+                    running = false;
+                    circle.classList.remove('breathe');
+                    circle.innerText = "完成 ✅";
+                    tip.innerText = "很棒，好好休息一下";
+                }
+            }, 1000)
+        }
+
+        stopBtn.onclick = () => {
+            clearInterval(timer);
+            clearInterval(breathTimer);
+            running = false;
+            circle.classList.remove('breathe');
+            tip.innerText = "已暂停";
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>待预约咨询详情 - 研愈</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft Yahei", sans-serif;
+        }
+
+        body {
+            background: #f5f7fa;
+            padding: 30px 0;
+            min-height: 100vh;
+        }
+
+        .wrap {
+            max-width: 760px;
+            width: 94%;
+            margin: 0 auto;
+        }
+
+        .back {
+            color: #0984e3;
+            text-decoration: none;
+            margin-bottom: 16px;
+            display: inline-block;
+        }
+
+        h2 {
+            color: #2d3436;
+            font-size: 20px;
+            margin-bottom: 6px;
+        }
+
+        .sub-desc {
+            color: #666;
+            font-size: 13px;
+            margin-bottom: 16px;
+        }
+
+        .appt-item {
+            background: #fff;
+            border-radius: 14px;
+            padding: 16px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            margin-bottom: 14px;
+        }
+
+        .appt-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .appt-name {
+            font-size: 16px;
+            color: #333;
+            font-weight: bold;
+        }
+
+        .appt-status {
+            font-size: 12px;
+            padding: 3px 8px;
+            border-radius: 6px;
+            background: #fff0f3;
+            color: #c44569;
+            white-space: nowrap;
+        }
+
+        .appt-row {
+            font-size: 13px;
+            color: #555;
+            margin-top: 5px;
+            line-height: 1.5;
+        }
+
+        .appt-row b {
+            color: #333;
+            display: inline-block;
+            min-width: 68px;
+        }
+
+        .appt-desc {
+            margin-top: 10px;
+            padding: 10px 12px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            font-size: 13px;
+            color: #666;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="wrap">
+        <a class="back" href="teacher.html">← 返回老师后台</a>
+        <h2>📅 待预约咨询详情</h2>
+        <div class="sub-desc">以下是每位同学的倾诉预约信息，请及时跟进确认</div>
+
+        <div class="appt-item">
+            <div class="appt-head">
+                <div class="appt-name">👤 学生小A</div>
+                <span class="appt-status">待确认</span>
+            </div>
+            <div class="appt-row"><b>倾诉对象：</b>张助教｜考研陪伴疏导</div>
+            <div class="appt-row"><b>预约日期：</b>2026-11-10</div>
+            <div class="appt-row"><b>预约时段：</b>14:00 ~ 15:00</div>
+            <div class="appt-desc">💬 连续3天焦虑/崩溃，压力很大，有强烈的自我否定倾向，想找人聊聊。</div>
+        </div>
+
+        <div class="appt-item">
+            <div class="appt-head">
+                <div class="appt-name">👤 学生小B</div>
+                <span class="appt-status">待确认</span>
+            </div>
+            <div class="appt-row"><b>倾诉对象：</b>李老师｜心理咨询方向</div>
+            <div class="appt-row"><b>预约日期：</b>2026-11-15</div>
+            <div class="appt-row"><b>预约时段：</b>16:00 ~ 17:00</div>
+            <div class="appt-desc">💬 长期失眠、提不起劲，希望优先跟进。</div>
+        </div>
+
+        <div class="appt-item">
+            <div class="appt-head">
+                <div class="appt-name">👤 学生小C</div>
+                <span class="appt-status">待确认</span>
+            </div>
+            <div class="appt-row"><b>倾诉对象：</b>周学长｜上岸经验+情绪调节</div>
+            <div class="appt-row"><b>预约日期：</b>2026-11-21</div>
+            <div class="appt-row"><b>预约时段：</b>10:00 ~ 11:00</div>
+            <div class="appt-desc">💬 考研备考焦虑，学习内耗严重，想请教一些情绪调节方法。</div>
+        </div>
+
+        <div id="newAppts"></div>
+    </div>
+    <script>
+        const appointments = JSON.parse(localStorage.getItem('yanyu_appointments') || '[]');
+        const container = document.getElementById('newAppts');
+
+        appointments.forEach(function (a) {
+            const item = document.createElement('div');
+            item.className = 'appt-item';
+
+            const head = document.createElement('div');
+            head.className = 'appt-head';
+            const name = document.createElement('div');
+            name.className = 'appt-name';
+            name.textContent = '👤 ' + (a.name || 'cy');
+            const status = document.createElement('span');
+            status.className = 'appt-status';
+            status.textContent = '待确认';
+            head.appendChild(name);
+            head.appendChild(status);
+
+            const timeText = (a.startTime && a.endTime)
+                ? (a.startTime + ' ~ ' + a.endTime)
+                : (a.startTime || a.endTime || '未填写');
+
+            const rows = [
+                ['倾诉对象', a.counselor || '未填写'],
+                ['预约日期', a.date || '未填写'],
+                ['预约时段', timeText]
+            ];
+
+            const rowDivs = rows.map(function (r) {
+                const div = document.createElement('div');
+                div.className = 'appt-row';
+                const b = document.createElement('b');
+                b.textContent = r[0] + '：';
+                div.appendChild(b);
+                div.appendChild(document.createTextNode(r[1]));
+                return div;
+            });
+
+            const desc = document.createElement('div');
+            desc.className = 'appt-desc';
+            desc.textContent = '💬 ' + (a.content || '未填写困扰描述');
+
+            item.appendChild(head);
+            rowDivs.forEach(function (d) { item.appendChild(d); });
+            item.appendChild(desc);
+            container.appendChild(item);
+        });
+
+        // 离开/刷新详情页时清除预约数据，恢复初始状态
+        window.addEventListener('beforeunload', function () {
+            localStorage.removeItem('yanyu_appointments');
+        });
+    </script>
+</body>
+
+</html>

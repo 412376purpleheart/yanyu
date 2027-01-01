@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>同伴互助社区 - 研愈</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft Yahei", sans-serif;
+        }
+
+        body {
+            background: #f5f7fa;
+            padding: 30px 0;
+            min-height: 100vh;
+        }
+
+        .wrap {
+            max-width: 760px;
+            width: 94%;
+            margin: 0 auto;
+        }
+
+        .back {
+            color: #0984e3;
+            text-decoration: none;
+            margin-bottom: 16px;
+            display: inline-block;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            margin-bottom: 16px;
+        }
+
+        h2 {
+            color: #2d3436;
+            font-size: 20px;
+            margin-bottom: 16px;
+        }
+
+        .publish-btn {
+            width: 100%;
+            padding: 12px;
+            border: 1px dashed #fdcb6e;
+            background: #fffef0;
+            color: #d39e00;
+            border-radius: 10px;
+            font-size: 15px;
+            cursor: pointer;
+            margin-bottom: 16px;
+        }
+
+        .post-item {
+            padding: 14px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .post-item:last-child {
+            border-bottom: none;
+        }
+
+        .post-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 6px;
+        }
+
+        .name {
+            font-weight: bold;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .time {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .post-content {
+            font-size: 14px;
+            color: #444;
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+
+        .post-action {
+            display: flex;
+            gap: 20px;
+            font-size: 13px;
+            color: #888;
+        }
+
+        .modal {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-card {
+            width: 100%;
+            max-width: 720px;
+            background: #fff;
+            border-radius: 16px;
+            padding: 20px;
+        }
+
+        .modal h3 {
+            margin-bottom: 12px;
+        }
+
+        textarea {
+            width: 100%;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 12px;
+            min-height: 120px;
+            resize: none;
+            font-size: 14px;
+        }
+
+        .modal-btn-wrap {
+            display: flex;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .modal-btn-wrap button {
+            flex: 1;
+            padding: 12px;
+            border-radius: 10px;
+            border: none;
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+        .cancel {
+            background: #e9ecef;
+            color: #333;
+        }
+
+        .submit {
+            background: #fdcb6e;
+            color: #222;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="wrap">
+        <a class="back" href="student.html">← 返回首页</a>
+        <div class="card">
+            <h2>🤝 同伴互助社区</h2>
+            <button class="publish-btn" onclick="openModal()">+ 发布一条心情/求助</button>
+
+            <div class="post-item">
+                <div class="post-header">
+                    <span class="name">匿名研友A</span>
+                    <span class="time">11-05</span>
+                </div>
+                <div class="post-content">数学真题二刷还是错很多，心态有点崩，大家是怎么调整的？</div>
+                <div class="post-action">
+                    <span>❤️ 12</span>
+                    <span>💬 8条回复</span>
+                </div>
+            </div>
+            <div class="post-item">
+                <div class="post-header">
+                    <span class="name">匿名研友B</span>
+                    <span class="time">11-04</span>
+                </div>
+                <div class="post-content">今天按时完成计划，没有内耗，给自己打个卡，坚持下去！</div>
+                <div class="post-action">
+                    <span>❤️ 27</span>
+                    <span>💬 11条回复</span>
+                </div>
+            </div>
+            <div class="post-item">
+                <div class="post-header">
+                    <span class="name">匿名研友C</span>
+                    <span class="time">11-01</span>
+                </div>
+                <div class="post-content">晚上总是失眠，脑子里全是知识点，有没有好用的放松办法？</div>
+                <div class="post-action">
+                    <span>❤️ 18</span>
+                    <span>💬 15条回复</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- 发布弹窗 -->
+    <div class="modal" id="modal">
+        <div class="modal-card">
+            <h3>发布帖子（默认匿名）</h3>
+            <textarea id="postText" placeholder="写下你的烦恼、感悟或者求助，和研友互相鼓励..."></textarea>
+            <div class="modal-btn-wrap">
+                <button class="cancel" onclick="closeModal()">取消</button>
+                <button class="submit" onclick="publish()">发布</button>
+            </div>
+        </div>
+    </div>
+    <script>
+        const modal = document.getElementById('modal');
+        const txt = document.getElementById('postText');
+
+        function openModal() {
+            modal.style.display = 'flex';
+        }
+        function closeModal() {
+            modal.style.display = 'none';
+        }
+        function publish() {
+            if (!txt.value.trim()) {
+                alert("内容不能为空");
+                return;
+            }
+            alert("✅ 发布成功！其他研友可以看到你的帖子");
+            closeModal();
+
+            const content = txt.value.trim();
+            txt.value = "";
+
+            const post = document.createElement('div');
+            post.className = 'post-item';
+
+            const header = document.createElement('div');
+            header.className = 'post-header';
+
+            const name = document.createElement('span');
+            name.className = 'name';
+            name.textContent = '我';
+
+            const time = document.createElement('span');
+            time.className = 'time';
+            const now = new Date();
+            const pad = n => String(n).padStart(2, '0');
+            time.textContent = pad(now.getMonth() + 1) + '-' + pad(now.getDate());
+
+            header.appendChild(name);
+            header.appendChild(time);
+
+            const body = document.createElement('div');
+            body.className = 'post-content';
+            body.textContent = content;
+
+            const action = document.createElement('div');
+            action.className = 'post-action';
+            action.innerHTML = '<span>❤️ 0</span><span>💬 0条回复</span>';
+
+            post.appendChild(header);
+            post.appendChild(body);
+            post.appendChild(action);
+
+            document.querySelector('.publish-btn').after(post);
+        }
+    </script>
+</body>
+
+</html>
